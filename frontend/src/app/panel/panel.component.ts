@@ -29,8 +29,8 @@ import { ThemeToggleComponent } from '../shared/theme-toggle.component';
             <a routerLink="usuarios" routerLinkActive="active"><app-icon name="users" [size]="18" /> Gestión de Usuarios</a>
           }
 
-          <span class="side-label">Próximamente</span>
-          <span class="disabled"><app-icon name="layers" [size]="18" /> Evaluación por lote <em>S3</em></span>
+
+
         </nav>
         <div class="side-user">
           <span class="avatar">{{ iniciales() }}</span>

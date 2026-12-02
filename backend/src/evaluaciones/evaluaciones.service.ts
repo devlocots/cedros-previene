@@ -4,6 +4,7 @@ import { DatabaseService } from '../database/database.service';
 import { MlService } from '../ml/ml.service';
 import { EvaluacionPersonalDto } from './dto/evaluacion-personal.dto';
 import { Antecedente, EvaluacionPublicaDto } from './dto/evaluacion-publica.dto';
+import { Etnia, notaClinicaEtnia } from './etnia.constants';
 
 /** Conversión de la respuesta sobre familiares al índice de antecedente familiar del modelo.
  *  Valores iniciales: deben calibrarse con los datos del entrenamiento. */
@@ -23,6 +24,7 @@ const COLUMNA: Record<string, string> = {
 
 interface DatosRegistro {
   sexo: 'F' | 'M';
+  etnia: Etnia | null;
   canal: 'Autoevaluación web' | 'Tamizaje asistido';
   idUsuario: number | null;
   edad: number;
@@ -63,6 +65,7 @@ export class EvaluacionesService {
     }
     return this.evaluar({
       sexo: dto.sexo,
+      etnia: dto.etnia ?? null,
       canal: 'Autoevaluación web',
       idUsuario: null,
       edad: dto.edad,
@@ -83,6 +86,7 @@ export class EvaluacionesService {
   evaluarPersonal(dto: EvaluacionPersonalDto, idUsuario: number) {
     return this.evaluar({
       sexo: dto.sexo,
+      etnia: dto.etnia ?? null,
       canal: 'Tamizaje asistido',
       idUsuario,
       edad: dto.edad,
@@ -124,6 +128,7 @@ export class EvaluacionesService {
       pliegue: d.pliegue,
       insulina: d.insulina,
       imc: d.imc,
+
       pedigree: d.pedigree,
       edad: d.edad,
     });
@@ -134,9 +139,9 @@ export class EvaluacionesService {
     const guardado = await this.db.transaction(async (conn: PoolConnection) => {
       const temporal = 'T' + Date.now().toString(36).slice(-8) + Math.floor(Math.random() * 999);
       const [part] = await conn.execute<ResultSetHeader>(
-        `INSERT INTO participante (codigo_anonimo, sexo, canal, consentimiento, id_usuario_registro)
-         VALUES (?, ?, ?, TRUE, ?)`,
-        [temporal.slice(0, 12), d.sexo, d.canal, d.idUsuario],
+        `INSERT INTO participante (codigo_anonimo, sexo, etnia, canal, consentimiento, id_usuario_registro)
+         VALUES (?, ?, ?, ?, TRUE, ?)`,
+        [temporal.slice(0, 12), d.sexo, d.etnia, d.canal, d.idUsuario],
       );
       const codigo = 'P-' + String(part.insertId).padStart(6, '0');
       await conn.execute('UPDATE participante SET codigo_anonimo = ? WHERE id_participante = ?', [
@@ -182,9 +187,12 @@ export class EvaluacionesService {
     return {
       ...guardado,
       probabilidad: r.probabilidad,
+      etnia: d.etnia,
+      notaEtnia: notaClinicaEtnia(d.etnia),
       nivel,
       umbrales: { moderado: Number(modelo.umbral_moderado), alto: Number(modelo.umbral_alto) },
       imc: d.imc,
+
       imputados: r.imputados,
       factores: r.factores,
       modelo: r.version,
@@ -203,7 +211,7 @@ export class EvaluacionesService {
     }
     params.push(Math.min(Math.max(Number(limite) || 100, 1), 500));
     return this.db.query(
-      `SELECT e.id_evaluacion AS idEvaluacion, p.codigo_anonimo AS codigo, p.canal, p.sexo,
+      `SELECT e.id_evaluacion AS idEvaluacion, p.codigo_anonimo AS codigo, p.canal, p.sexo, p.etnia,
               r.edad, r.imc, r.glucosa, e.probabilidad, e.nivel_riesgo AS nivel,
               e.tiempo_respuesta_ms AS tiempoMs, e.fecha_hora AS fechaHora,
               COALESCE(u.nombres, '—') AS registradoPor
@@ -225,6 +233,20 @@ export class EvaluacionesService {
     const porNivel = { Bajo: 0, Moderado: 0, Alto: 0 } as Record<string, number>;
     filas.forEach((f) => (porNivel[f.nivel] = Number(f.total)));
     const total = Object.values(porNivel).reduce((a, b) => a + b, 0);
-    return { total, porNivel };
+    const etnias = await this.db.query<{ etnia: string; total: number; alto: number }>(
+      `SELECT COALESCE(p.etnia, 'No especificado') AS etnia,
+              COUNT(*) AS total,
+              SUM(CASE WHEN e.nivel_riesgo = 'Alto' THEN 1 ELSE 0 END) AS alto
+         FROM evaluacion_riesgo e
+         JOIN registro_clinico r ON r.id_registro = e.id_registro
+         JOIN participante p ON p.id_participante = r.id_participante
+        GROUP BY COALESCE(p.etnia, 'No especificado')
+        ORDER BY total DESC`,
+    );
+    return {
+      total,
+      porNivel,
+      porEtnia: etnias.map((e) => ({ etnia: e.etnia, total: Number(e.total), alto: Number(e.alto) })),
+    };
   }
 }

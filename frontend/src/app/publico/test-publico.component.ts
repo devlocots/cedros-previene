@@ -4,6 +4,7 @@ import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { ApiService, mensajeError } from '../core/api.service';
+import { OPCIONES_ETNIA } from '../core/etnia';
 import { ResultadoEvaluacion } from '../core/models';
 import { validar } from '../core/validacion';
 import { IconComponent } from '../shared/icon.component';
@@ -11,13 +12,13 @@ import { LogoComponent } from '../shared/logo.component';
 import { ResultadoComponent } from '../shared/resultado.component';
 import { ThemeToggleComponent } from '../shared/theme-toggle.component';
 
-type Paso = 'consentimiento' | 'edad' | 'sexo' | 'embarazos' | 'peso' | 'familia' | 'presion' | 'glucosa' | 'analizando' | 'resultado';
-const PREGUNTAS: Paso[] = ['edad', 'sexo', 'embarazos', 'peso', 'familia', 'presion', 'glucosa'];
+type Paso = 'consentimiento' | 'edad' | 'sexo' | 'embarazos' | 'etnia' | 'peso' | 'familia' | 'presion' | 'glucosa' | 'analizando' | 'resultado';
+const PREGUNTAS: Paso[] = ['edad', 'sexo', 'embarazos', 'etnia', 'peso', 'familia', 'presion', 'glucosa'];
 const ICONO: Record<string, string> = {
-  edad: 'calendar', sexo: 'user', embarazos: 'baby', peso: 'scale', familia: 'users', presion: 'heart', glucosa: 'droplet',
+  edad: 'calendar', sexo: 'user', embarazos: 'baby', etnia: 'users', peso: 'scale', familia: 'users', presion: 'heart', glucosa: 'droplet',
 };
 const ETIQUETA: Record<string, string> = {
-  edad: 'Edad', sexo: 'Sexo', embarazos: 'Embarazos', peso: 'Peso y talla', familia: 'Familia', presion: 'Presión', glucosa: 'Glucosa',
+  edad: 'Edad', sexo: 'Sexo', embarazos: 'Embarazos', etnia: 'Etnia', peso: 'Peso y talla', familia: 'Familia', presion: 'Presión', glucosa: 'Glucosa',
 };
 
 /** HU12: test público paso a paso, sin crear cuenta. */
@@ -52,7 +53,7 @@ const ETIQUETA: Record<string, string> = {
               <h1 class="qtitle">Antes de empezar</h1>
               <p class="qhelp">El test dura 2 minutos. No te pediremos nombre ni DNI: cada test recibe un código anónimo.</p>
               <ul class="checklist">
-                <li><app-icon name="check" [size]="18" /> 7 preguntas sencillas</li>
+                <li><app-icon name="check" [size]="18" /> Preguntas breves y sencillas</li>
                 <li><app-icon name="check" [size]="18" /> Presión y glucosa son opcionales</li>
                 <li><app-icon name="check" [size]="18" /> El resultado es una estimación, no un diagnóstico</li>
               </ul>
@@ -124,6 +125,19 @@ const ETIQUETA: Record<string, string> = {
                   </div>
                   <p class="hint center">veces · entre 0 y 20</p>
                 }
+                @case ('etnia') {
+                  <h1 class="qtitle">¿Cómo te autoidentificas étnicamente? <em class="opt-tag">opcional</em></h1>
+                  <p class="qhelp">Categorías del INEI (Perú). Ayuda a contextualizar tus recomendaciones clínicas y la estadística de Los Cedros de Villa.</p>
+                  <div class="opts">
+                    @for (o of opcionesEtnia; track o.valor) {
+                      <button type="button" class="opt row" [attr.aria-pressed]="datos.etnia === o.valor" (click)="elegir('etnia', o.valor)">
+                        <span class="opt-ico"><app-icon name="users" [size]="22" /></span>
+                        <span class="opt-txt"><b>{{ o.titulo }}</b><small>{{ o.sub }}</small></span>
+                        <span class="opt-check"><app-icon name="check" [size]="16" /></span>
+                      </button>
+                    }
+                  </div>
+                }
                 @case ('peso') {
                   <h1 class="qtitle">¿Cuánto pesas y cuánto mides?</h1>
                   <p class="qhelp">Con estos datos calculamos tu índice de masa corporal (IMC).</p>
@@ -156,7 +170,7 @@ const ETIQUETA: Record<string, string> = {
                 }
                 @case ('familia') {
                   <h1 class="qtitle">¿Algún familiar tuyo tiene o tuvo diabetes?</h1>
-                  <p class="qhelp">Elige la opción más cercana.</p>
+                  <p class="qhelp">Elige la opción más cercana para estimar tu linaje y antecedente familiar diabético.</p>
                   <div class="opts">
                     @for (o of opcionesFamilia; track o.valor) {
                       <button type="button" class="opt row" [attr.aria-pressed]="datos.antecedenteFamiliar === o.valor" (click)="elegir('antecedenteFamiliar', o.valor)">
@@ -189,8 +203,8 @@ const ETIQUETA: Record<string, string> = {
               <div class="qnav">
                 <button class="btn ghost" type="button" (click)="atras()"><app-icon name="arrow-left" [size]="18" /> Atrás</button>
                 <div class="qnav-r">
-                  @if (paso() === 'presion' || paso() === 'glucosa') {
-                    <button class="link-btn" type="button" (click)="omitir()">{{ paso() === 'presion' ? 'No la conozco' : 'No tengo el dato' }}</button>
+                  @if (paso() === 'etnia' || paso() === 'presion' || paso() === 'glucosa') {
+                    <button class="link-btn" type="button" (click)="omitir()">{{ paso() === 'etnia' ? 'Omitir este dato' : paso() === 'presion' ? 'No la conozco' : 'No tengo el dato' }}</button>
                   }
                   <button class="btn" type="submit">
                     {{ paso() === 'glucosa' ? 'Ver mi resultado' : 'Siguiente' }} <app-icon name="arrow-right" [size]="18" />
@@ -213,6 +227,8 @@ export class TestPublicoComponent {
 
   datos = this.vacio();
 
+  readonly opcionesEtnia = OPCIONES_ETNIA;
+
   readonly opcionesFamilia = [
     { valor: 'Ninguno', titulo: 'Ninguno', sub: 'O no lo sé', icono: 'user' },
     { valor: 'Lejano', titulo: 'Abuelos, tíos o primos', sub: 'Familiares de segundo grado', icono: 'users' },
@@ -228,6 +244,7 @@ export class TestPublicoComponent {
       embarazos: 0 as number | null,
       pesoKg: null as number | null,
       tallaCm: null as number | null,
+      etnia: '',
       antecedenteFamiliar: '',
       presion: null as number | null,
       glucosa: null as number | null,
@@ -264,7 +281,7 @@ export class TestPublicoComponent {
   private avanzando = false;
 
   /** Marca la opción y pasa solo a la siguiente pregunta (evita saltos con doble clic). */
-  elegir(campo: 'sexo' | 'antecedenteFamiliar', valor: string) {
+  elegir(campo: 'sexo' | 'etnia' | 'antecedenteFamiliar', valor: string) {
     (this.datos as any)[campo] = valor;
     this.error.set('');
     if (this.avanzando) return;
@@ -313,6 +330,7 @@ export class TestPublicoComponent {
   }
 
   omitir() {
+    if (this.paso() === 'etnia') this.datos.etnia = '';
     if (this.paso() === 'presion') this.datos.presion = null;
     if (this.paso() === 'glucosa') this.datos.glucosa = null;
     this.avanzar();
@@ -370,6 +388,7 @@ export class TestPublicoComponent {
     const vacio = (v: unknown) => v === null || v === undefined || v === '';
     const cuerpo: Record<string, unknown> = {
       sexo: d.sexo,
+      etnia: d.etnia || null,
       edad: Number(d.edad),
       pesoKg: Number(d.pesoKg),
       tallaCm: Number(d.tallaCm),

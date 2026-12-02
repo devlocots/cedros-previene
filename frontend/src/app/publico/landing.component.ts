@@ -19,7 +19,7 @@ import { SiteHeaderComponent } from '../shared/site-header.component';
           <div class="hero-copy rise">
             <span class="pill"><app-icon name="sparkles" [size]="14" /> Urbanización Los Cedros de Villa · Chorrillos</span>
             <h1>Conoce tu riesgo de <span class="hl">diabetes tipo 2</span> en 2 minutos</h1>
-            <p class="lead">Responde 7 preguntas sencillas. Un modelo de inteligencia artificial estima tu riesgo, te muestra qué factores lo aumentan y qué puedes hacer hoy.</p>
+            <p class="lead">Responde unas breves preguntas. Un modelo de inteligencia artificial estima tu riesgo, te muestra qué factores lo aumentan y qué puedes hacer hoy.</p>
             <div class="hero-ctas">
               <a routerLink="/test" class="btn lg">Hacer el test gratis <app-icon name="arrow-right" [size]="18" /></a>
               <a routerLink="/" fragment="como-funciona" class="btn ghost lg">Cómo funciona</a>
@@ -72,7 +72,7 @@ import { SiteHeaderComponent } from '../shared/site-header.component';
             <li>
               <span class="step-n">1</span>
               <app-icon name="list" [size]="26" />
-              <h3>Respondes 7 preguntas</h3>
+              <h3>Respondes el cuestionario</h3>
               <p class="muted">Edad, peso y talla, antecedentes familiares y, si los conoces, tu presión y tu glucosa.</p>
             </li>
             <li>

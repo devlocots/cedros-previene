@@ -29,4 +29,16 @@ describe('HU02: validación de rangos', () => {
     const errores = await validate(dto);
     expect(errores.map((e) => e.property)).toContain('consentimiento');
   });
+
+  it('acepta etnia válida opcional y rechaza opciones no catalogadas', async () => {
+    const ok = await validate(plainToInstance(EvaluacionPublicaDto, {
+      sexo: 'F', edad: 38, pesoKg: 65, tallaCm: 162, antecedenteFamiliar: 'Ninguno', etnia: 'Mestizo', consentimiento: true,
+    }));
+    expect(ok).toHaveLength(0);
+
+    const bad = await validate(plainToInstance(EvaluacionPersonalDto, {
+      ...personalValido, etnia: 'OtraInventada',
+    }));
+    expect(bad.map((e) => e.property)).toContain('etnia');
+  });
 });

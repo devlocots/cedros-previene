@@ -1,4 +1,5 @@
 import { calcularImc, nivelDeRiesgo, PEDIGREE } from './evaluaciones.service';
+import { notaClinicaEtnia } from './etnia.constants';
 
 describe('Reglas de evaluación', () => {
   it('calcula el IMC con un decimal', () => {
@@ -15,5 +16,12 @@ describe('Reglas de evaluación', () => {
   it('convierte los antecedentes familiares a un índice creciente', () => {
     expect(PEDIGREE['Ninguno']).toBeLessThan(PEDIGREE['Lejano']);
     expect(PEDIGREE['Uno']).toBeLessThan(PEDIGREE['Dos o más']);
+  });
+
+  it('genera nota clínica contextual ADA según autoidentificación étnica sin alterar el modelo', () => {
+    expect(notaClinicaEtnia('Mestizo')).toContain('ADA');
+    expect(notaClinicaEtnia('Otro / Ascendencia asiática')).toContain('23 kg/m²');
+    expect(notaClinicaEtnia('Prefiero no responder')).toBeNull();
+    expect(notaClinicaEtnia(null)).toBeNull();
   });
 });

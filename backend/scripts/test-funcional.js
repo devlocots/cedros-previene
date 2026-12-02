@@ -279,6 +279,42 @@ async function ejecutarPruebasFuncionales() {
     assert(res.status === 409, `Se esperaba HTTP 409 Conflict, recibido ${res.status}`);
   });
 
+  // TC-FUNC-13: Autoidentificación étnica opcional (INEI) + nota clínica ADA
+  await test('TC-FUNC-13', 'Contexto clínico: Autoidentificación étnica INEI y nota ADA (201/400)', async () => {
+    const okRes = await fetch(`${BASE_URL}/evaluaciones/publica`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        sexo: 'F',
+        edad: 39,
+        pesoKg: 66,
+        tallaCm: 160,
+        etnia: 'Quechua / Aimara / Andino',
+        antecedenteFamiliar: 'Uno',
+        consentimiento: true,
+      }),
+    });
+    assert(okRes.status === 201, `Se esperaba HTTP 201 con etnia válida, recibido ${okRes.status}`);
+    const okData = await okRes.json();
+    assert(okData.etnia === 'Quechua / Aimara / Andino', 'No se devolvió la etnia registrada');
+    assert(okData.notaEtnia && okData.notaEtnia.includes('ADA'), 'No se generó la nota clínica ADA');
+
+    const badRes = await fetch(`${BASE_URL}/evaluaciones/publica`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        sexo: 'F',
+        edad: 39,
+        pesoKg: 66,
+        tallaCm: 160,
+        etnia: 'InvalidaNoINEI',
+        antecedenteFamiliar: 'Uno',
+        consentimiento: true,
+      }),
+    });
+    assert(badRes.status === 400, `Se esperaba HTTP 400 para etnia no catalogada, recibido ${badRes.status}`);
+  });
+
   const tiempoTotal = ((Date.now() - inicioTotal) / 1000).toFixed(2);
   console.log(`\n${colores.bold}----------------------------------------------------------------------${colores.reset}`);
   console.log(`Resultados Funcionales: ${colores.verde}${pasadas} aprobadas${colores.reset}, ${fallidas > 0 ? colores.rojo : ''}${fallidas} fallidas${colores.reset} en ${tiempoTotal}s.`);

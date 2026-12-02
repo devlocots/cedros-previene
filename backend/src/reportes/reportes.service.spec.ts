@@ -26,6 +26,7 @@ describe('ReportesService', () => {
           id_evaluacion: 2,
           codigo_anonimo: 'P-000002',
           sexo: 'F',
+          etnia: 'Mestizo',
           canal: 'Tamizaje asistido',
           fecha_registro: '2026-10-12',
           edad: 45,
@@ -59,6 +60,8 @@ describe('ReportesService', () => {
     expect(res.idEvaluacion).toBe(2);
     expect(res.codigoAnonimo).toBe('P-000002');
     expect(res.nivelRiesgo).toBe('Moderado');
+    expect(res.etnia).toBe('Mestizo');
+    expect(res.notaEtnia).toContain('ADA');
     expect(res.factores.length).toBe(1);
     expect(fakeDb.execute).toHaveBeenCalledWith(
       expect.stringContaining('INSERT INTO bitacora_acceso'),

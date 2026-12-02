@@ -50,7 +50,7 @@ import { IconComponent } from '../shared/icon.component';
     <div class="tablewrap">
       <table>
         <thead>
-          <tr><th>Código</th><th>Fecha y hora</th><th>Canal</th><th>Sexo</th><th>Edad</th><th>IMC</th><th>Glucosa</th><th>Probabilidad</th><th>Nivel</th><th>Registró</th><th class="tr">Acciones</th></tr>
+          <tr><th>Código</th><th>Fecha y hora</th><th>Canal</th><th>Sexo / Etnia</th><th>Edad</th><th>IMC</th><th>Glucosa</th><th>Probabilidad</th><th>Nivel</th><th>Registró</th><th class="tr">Acciones</th></tr>
         </thead>
         <tbody>
           @for (f of filtradas(); track f.idEvaluacion) {
@@ -58,7 +58,7 @@ import { IconComponent } from '../shared/icon.component';
               <td class="num strong">{{ f.codigo }}</td>
               <td class="num">{{ f.fechaHora | date: 'dd/MM/yyyy HH:mm' }}</td>
               <td><span class="canal-tag"><app-icon [name]="f.canal === 'Tamizaje asistido' ? 'stethoscope' : 'user'" [size]="14" /> {{ f.canal }}</span></td>
-              <td>{{ f.sexo === 'F' ? 'Mujer' : 'Hombre' }}</td>
+              <td>{{ f.sexo === 'F' ? 'Mujer' : 'Hombre' }}@if (f.etnia) {<br><small class="muted">{{ f.etnia }}</small>}</td>
               <td class="num">{{ f.edad }}</td>
               <td class="num">{{ f.imc | number: '1.1-1' }}</td>
               <td class="num">{{ f.glucosa === null ? '—' : (f.glucosa | number: '1.0-0') }}</td>
@@ -139,9 +139,9 @@ export class HistorialComponent implements OnInit {
   }
 
   exportar() {
-    const cab = ['codigo', 'fecha_hora', 'canal', 'sexo', 'edad', 'imc', 'glucosa', 'probabilidad', 'nivel', 'registrado_por'];
+    const cab = ['codigo', 'fecha_hora', 'canal', 'sexo', 'etnia', 'edad', 'imc', 'glucosa', 'probabilidad', 'nivel', 'registrado_por'];
     const filas = this.filtradas().map((f) =>
-      [f.codigo, new Date(f.fechaHora).toLocaleString('es-PE'), f.canal, f.sexo, f.edad, f.imc, f.glucosa ?? '', f.probabilidad, f.nivel, f.registradoPor]
+      [f.codigo, new Date(f.fechaHora).toLocaleString('es-PE'), f.canal, f.sexo, f.etnia ?? '', f.edad, f.imc, f.glucosa ?? '', f.probabilidad, f.nivel, f.registradoPor]
         .map((v) => '"' + String(v).replace(/"/g, '""') + '"')
         .join(';'),
     );

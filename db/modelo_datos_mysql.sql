@@ -34,11 +34,13 @@ CREATE TABLE participante (
     id_participante     INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     codigo_anonimo      VARCHAR(12)  NOT NULL UNIQUE,  -- P-000123
     sexo                CHAR(1)      NOT NULL,
+    etnia               VARCHAR(45)  NULL,             -- Autoidentificación étnica opcional (INEI / contexto ADA)
     canal               VARCHAR(25)  NOT NULL,
     consentimiento      BOOLEAN      NOT NULL,
     id_usuario_registro INT UNSIGNED NULL,             -- NULL en autoevaluación
     fecha_registro      DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT chk_part_sexo    CHECK (sexo IN ('F','M')),
+    CONSTRAINT chk_part_etnia   CHECK (etnia IS NULL OR etnia IN ('Mestizo','Quechua / Aimara / Andino','Afroperuano / Afrodescendiente','Blanco','Nativo de la Amazonía','Otro / Ascendencia asiática','Prefiero no responder')),
     CONSTRAINT chk_part_canal   CHECK (canal IN ('Autoevaluación web','Tamizaje asistido')),
     CONSTRAINT chk_part_consent CHECK (consentimiento = TRUE),
     CONSTRAINT fk_part_usuario  FOREIGN KEY (id_usuario_registro) REFERENCES usuario(id_usuario)

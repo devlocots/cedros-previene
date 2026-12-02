@@ -3,6 +3,7 @@ import { DecimalPipe, NgTemplateOutlet } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ApiService, mensajeError } from '../core/api.service';
+import { OPCIONES_ETNIA } from '../core/etnia';
 import { ResultadoEvaluacion } from '../core/models';
 import { RANGOS, validar } from '../core/validacion';
 import { IconComponent } from '../shared/icon.component';
@@ -46,6 +47,16 @@ interface Campo {
             </div>
           </div>
           <div class="grid-fields">
+            <label class="field">
+              <span class="flabel">Autoidentificación étnica <em class="opt-tag">opcional</em></span>
+              <select id="f-etnia" class="select" name="etnia" [(ngModel)]="etnia">
+                <option [ngValue]="null">No especificada / Omitir</option>
+                @for (o of opcionesEtnia; track o.valor) {
+                  <option [ngValue]="o.valor">{{ o.titulo }}</option>
+                }
+              </select>
+              <span class="hint">Categorías INEI · contexto clínico ADA</span>
+            </label>
             @for (c of grupo1; track c.id) {
               <ng-container *ngTemplateOutlet="campo; context: { $implicit: c }" />
             }
@@ -68,7 +79,7 @@ interface Campo {
             </div>
           </details>
           <details class="helper">
-            <summary><app-icon name="users" [size]="16" /> Estimar el antecedente familiar</summary>
+            <summary><app-icon name="users" [size]="16" /> Estimar el linaje y antecedente familiar (Diabetes Pedigree)</summary>
             <div class="chips">
               @for (o of familia; track o.valor) {
                 <button type="button" class="chip" [attr.aria-pressed]="valores.pedigree === o.valor" (click)="valores.pedigree = o.valor">{{ o.titulo }} · {{ o.valor }}</button>
@@ -150,7 +161,7 @@ export class NuevaEvaluacionComponent {
   ];
   readonly grupo2: Campo[] = [
     { id: 'imc', etiqueta: 'IMC', unidad: 'kg/m²', opcional: false, icono: 'scale' },
-    { id: 'pedigree', etiqueta: 'Antecedente familiar', unidad: 'índice', opcional: false, icono: 'users' },
+    { id: 'pedigree', etiqueta: 'Linaje / Antecedente familiar', unidad: 'índice', opcional: false, icono: 'users' },
     { id: 'presion', etiqueta: 'Presión diastólica', unidad: 'mmHg', opcional: true, icono: 'heart' },
   ];
   readonly grupo3: Campo[] = [
@@ -165,6 +176,8 @@ export class NuevaEvaluacionComponent {
     { titulo: 'Dos o más directos', valor: 0.85 },
   ];
 
+  readonly opcionesEtnia = OPCIONES_ETNIA;
+  etnia: string | null = null;
   sexo: 'F' | 'M' = 'F';
   valores: Record<string, number | null> = this.vacio();
   pesoAux: number | null = null;
@@ -196,6 +209,7 @@ export class NuevaEvaluacionComponent {
   }
 
   limpiar() {
+    this.etnia = null;
     this.valores = this.vacio();
     this.errores.set({});
     this.error.set('');
@@ -205,6 +219,7 @@ export class NuevaEvaluacionComponent {
 
   ejemplo() {
     this.sexo = 'F';
+    this.etnia = 'Mestizo';
     this.valores = { edad: 52, embarazos: 3, glucosa: 148, presion: 84, imc: 31.6, pedigree: 0.55, insulina: null, pliegue: null };
     this.errores.set({});
     this.error.set('');
@@ -226,6 +241,7 @@ export class NuevaEvaluacionComponent {
     const num = (v: number | null) => (v === null || (v as unknown) === '' ? null : Number(v));
     const cuerpo = {
       sexo: this.sexo,
+      etnia: this.etnia,
       edad: Number(this.valores['edad']),
       embarazos: Number(this.valores['embarazos']),
       glucosa: num(this.valores['glucosa']),

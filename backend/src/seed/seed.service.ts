@@ -3,6 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import * as bcrypt from 'bcryptjs';
 import { DatabaseService } from '../database/database.service';
 import { MlService } from '../ml/ml.service';
+import { ETNIAS } from '../evaluaciones/etnia.constants';
 
 /** Al arrancar: crea los usuarios de prueba y registra el modelo activo si todavía no existen. */
 @Injectable()
@@ -17,6 +18,7 @@ export class SeedService implements OnApplicationBootstrap {
 
   async onApplicationBootstrap() {
     try {
+      await this.esquema();
       await this.usuarios();
       await this.modelo();
     } catch (e) {
@@ -24,6 +26,27 @@ export class SeedService implements OnApplicationBootstrap {
         `No se pudo preparar la base de datos: ${(e as Error).message}. ` +
           '¿Está encendido MySQL y se ejecutó db/modelo_datos_mysql.sql?',
       );
+    }
+  }
+
+  /** Migración idempotente de esquema para nuevas columnas opcionales (ej. etnia INEI). */
+  private async esquema() {
+    const cols = await this.db.query<{ total: number }>(
+      `SELECT COUNT(*) AS total
+         FROM INFORMATION_SCHEMA.COLUMNS
+        WHERE TABLE_SCHEMA = DATABASE()
+          AND TABLE_NAME = 'participante'
+          AND COLUMN_NAME = 'etnia'`,
+    );
+    if (Number(cols[0]?.total ?? 0) === 0) {
+      await this.db.execute(
+        'ALTER TABLE participante ADD COLUMN etnia VARCHAR(45) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL AFTER sexo',
+      );
+      const lista = ETNIAS.map((e) => `'${e}'`).join(',');
+      await this.db.execute(
+        `ALTER TABLE participante ADD CONSTRAINT chk_part_etnia CHECK (etnia IS NULL OR etnia IN (${lista}))`,
+      );
+      this.logger.log('Columna opcional etnia agregada a la tabla participante');
     }
   }
 

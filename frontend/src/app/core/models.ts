@@ -15,7 +15,10 @@ export interface ResultadoEvaluacion {
   probabilidad: number;
   nivel: Nivel;
   umbrales: { moderado: number; alto: number };
+  etnia?: string | null;
+  notaEtnia?: string | null;
   imc: number;
+
   imputados: string[];
   factores: Factor[];
   modelo: string;
@@ -35,8 +38,10 @@ export interface FilaHistorial {
   codigo: string;
   canal: string;
   sexo: string;
+  etnia?: string | null;
   edad: number;
   imc: number;
+
   glucosa: number | null;
   probabilidad: number;
   nivel: Nivel;
@@ -48,6 +53,7 @@ export interface FilaHistorial {
 export interface Resumen {
   total: number;
   porNivel: Record<Nivel, number>;
+  porEtnia?: { etnia: string; total: number; alto: number }[];
 }
 
 export interface IndicadorCatalogo {
@@ -121,6 +127,7 @@ export interface ReporteClinico {
   idEvaluacion: number;
   codigoAnonimo: string;
   sexo: string;
+  etnia?: string | null;
   canal: string;
   fechaRegistro: string;
   edad: number;
@@ -132,9 +139,11 @@ export interface ReporteClinico {
   pesoKg: number | null;
   tallaCm: number | null;
   imc: number;
+
   antecedenteFamiliar: string | null;
   pedigreeDiabetes: number;
   camposImputados: string[];
+  notaEtnia?: string | null;
   probabilidad: number;
   nivelRiesgo: Nivel;
   tiempoRespuestaMs: number;

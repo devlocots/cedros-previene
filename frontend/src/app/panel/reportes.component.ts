@@ -1,4 +1,4 @@
-import { DatePipe, DecimalPipe } from '@angular/common';
+import { DatePipe, DecimalPipe, UpperCasePipe } from '@angular/common';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { ApiService, mensajeError } from '../core/api.service';
@@ -7,11 +7,11 @@ import { IconComponent } from '../shared/icon.component';
 
 @Component({
   selector: 'app-reportes',
-  imports: [DecimalPipe, DatePipe, IconComponent],
+  imports: [DecimalPipe, DatePipe, UpperCasePipe, IconComponent],
   template: `
     <div class="page-head no-print">
       <div>
-        <span class="eyebrow">Sprint 2 · Documentos Clínicos</span>
+        <span class="eyebrow">Documentos Clínicos · HU08 · HU11</span>
         <h1>Reportes Médicos</h1>
         <p class="muted">
           Generación e impresión de informes formales de tamizaje clínico con auditoría de descarga (HU11).
@@ -87,6 +87,10 @@ import { IconComponent } from '../shared/icon.component';
             <div class="field-item">
               <span class="f-lbl">Sexo:</span>
               <b class="f-val">{{ rep.sexo === 'F' ? 'Femenino' : 'Masculino' }}</b>
+            </div>
+            <div class="field-item">
+              <span class="f-lbl">Autoidentificación Étnica (INEI):</span>
+              <b class="f-val">{{ rep.etnia || 'No especificada' }}</b>
             </div>
             <div class="field-item">
               <span class="f-lbl">Edad Cronológica:</span>
@@ -169,7 +173,7 @@ import { IconComponent } from '../shared/icon.component';
                 <td>{{ rep.camposImputados.includes('insulina') ? 'Completado con valor típico' : 'Medido' }}</td>
               </tr>
               <tr>
-                <td><b>Antecedente Familiar (Diabetes Pedigree)</b></td>
+                <td><b>Linaje / Antecedente Familiar (Diabetes Pedigree)</b></td>
                 <td class="mono">Índice: {{ rep.pedigreeDiabetes | number: '1.2-2' }}</td>
                 <td>0.08 – 2.42</td>
                 <td>{{ rep.antecedenteFamiliar || 'Calculado' }}</td>
@@ -218,6 +222,9 @@ import { IconComponent } from '../shared/icon.component';
         <section class="rep-sec">
           <h4 class="sec-title">5. CONDUCTA SUGERIDA Y RECOMENDACIONES CLÍNICAS</h4>
           <ul class="reco-list">
+            @if (rep.notaEtnia) {
+              <li><b>Consideración étnica y preventiva (ADA):</b> {{ rep.notaEtnia }}</li>
+            }
             @if (rep.nivelRiesgo === 'Alto') {
               <li><b>Derivación médica inmediata:</b> Se recomienda solicitar prueba confirmatoria de glucosa en ayunas o hemoglobina glicosilada (HbA1c).</li>
               <li><b>Intervención en estilo de vida:</b> Iniciar consejería nutricional y programa de actividad física guiada de al menos 150 min/semana.</li>

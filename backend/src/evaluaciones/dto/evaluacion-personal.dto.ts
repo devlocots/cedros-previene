@@ -1,9 +1,14 @@
 import { IsIn, IsInt, IsNumber, IsOptional, Max, Min } from 'class-validator';
+import { Etnia, ETNIAS } from '../etnia.constants';
 
 /** Formulario del personal con las 8 variables del modelo (HU01, HU02). */
 export class EvaluacionPersonalDto {
   @IsIn(['F', 'M'], { message: 'El sexo debe ser F o M.' })
   sexo!: 'F' | 'M';
+
+  @IsOptional()
+  @IsIn(ETNIAS as unknown as string[], { message: 'Elija una opción válida de autoidentificación étnica.' })
+  etnia?: Etnia | null;
 
   @IsInt({ message: 'La edad debe ser un número entero.' })
   @Min(18, { message: 'La edad debe estar entre 18 y 100 años.' })

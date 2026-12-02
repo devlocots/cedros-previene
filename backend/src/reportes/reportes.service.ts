@@ -1,10 +1,13 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { DatabaseService } from '../database/database.service';
+import { notaClinicaEtnia } from '../evaluaciones/etnia.constants';
 
 export interface ReporteClinicoCompleto {
   idEvaluacion: number;
   codigoAnonimo: string;
   sexo: string;
+  etnia: string | null;
+  notaEtnia: string | null;
   canal: string;
   fechaRegistro: string;
   edad: number;
@@ -41,7 +44,7 @@ export class ReportesService {
 
   async obtenerReporte(idEvaluacion: number, idUsuario: number | null, ip: string | null): Promise<ReporteClinicoCompleto> {
     const [evaluacion] = await this.db.query<any>(
-      `SELECT e.id_evaluacion, p.codigo_anonimo, p.sexo, p.canal, p.fecha_registro,
+      `SELECT e.id_evaluacion, p.codigo_anonimo, p.sexo, p.etnia, p.canal, p.fecha_registro,
               r.edad, r.embarazos, r.glucosa, r.presion_diastolica, r.pliegue_cutaneo,
               r.insulina, r.peso_kg, r.talla_cm, r.imc, r.antecedente_familiar,
               r.pedigree_diabetes, r.campos_imputados,
@@ -84,6 +87,8 @@ export class ReportesService {
       idEvaluacion: evaluacion.id_evaluacion,
       codigoAnonimo: evaluacion.codigo_anonimo,
       sexo: evaluacion.sexo,
+      etnia: evaluacion.etnia ?? null,
+      notaEtnia: notaClinicaEtnia(evaluacion.etnia),
       canal: evaluacion.canal,
       fechaRegistro: evaluacion.fecha_registro,
       edad: evaluacion.edad,

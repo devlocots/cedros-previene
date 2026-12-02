@@ -131,6 +131,25 @@ const C = 2 * Math.PI * R;
         </table>
       </div>
     </section>
+    <section class="card">
+      <div class="card-head">
+        <h3>Perfil étnico (INEI · Estudio local)</h3>
+        <span class="muted small">Caracterización sociodemográfica</span>
+      </div>
+      @if (resumenEtnia().length) {
+        <div class="split-bars">
+          @for (g of resumenEtnia(); track g.etnia) {
+            <div class="sb-row">
+              <span><app-icon name="users" [size]="15" /> {{ g.etnia }}</span>
+              <b>{{ g.total }} <small class="muted">({{ g.alto }} riesgo alto)</small></b>
+            </div>
+            <span class="sb-track"><i [style.width.%]="pctEtnia(g.total)"></i></span>
+          }
+        </div>
+      } @else {
+        <p class="muted small">Aún no hay evaluaciones con autoidentificación étnica registrada.</p>
+      }
+    </section>
   `,
 })
 export class InicioComponent implements OnInit {
@@ -205,5 +224,24 @@ export class InicioComponent implements OnInit {
   altura(n: number): number {
     const max = Math.max(...this.dias().map((d) => d.total), 1);
     return Math.max(4, (n / max) * 100);
+  }
+
+  resumenEtnia(): { etnia: string; total: number; alto: number }[] {
+    const mapa = new Map<string, { total: number; alto: number }>();
+    for (const f of this.filas()) {
+      if (!f.etnia) continue;
+      const cur = mapa.get(f.etnia) ?? { total: 0, alto: 0 };
+      cur.total++;
+      if (f.nivel === 'Alto') cur.alto++;
+      mapa.set(f.etnia, cur);
+    }
+    return [...mapa.entries()]
+      .map(([etnia, d]) => ({ etnia, total: d.total, alto: d.alto }))
+      .sort((a, b) => b.total - a.total);
+  }
+
+  pctEtnia(n: number): number {
+    const conEtnia = this.filas().filter((f) => Boolean(f.etnia)).length;
+    return conEtnia ? (n / conEtnia) * 100 : 0;
   }
 }

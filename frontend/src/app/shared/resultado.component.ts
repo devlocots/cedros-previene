@@ -115,6 +115,9 @@ const FRASE: Record<string, string> = {
           <app-icon name="sparkles" [size]="18" />
           <h3>{{ modoPersonal ? 'Conducta sugerida' : 'Qué te recomendamos' }}</h3>
         </div>
+        @if (r.notaEtnia) {
+          <p class="nota-imp" style="margin-bottom: 12px;"><app-icon name="info" [size]="16" /> <span><b>Autoidentificación ({{ r.etnia }}):</b> {{ r.notaEtnia }}</span></p>
+        }
         <div class="reco-grid">
           @for (c of recomendaciones; track c.titulo) {
             <div [class]="'reco tone-' + r.nivel">
